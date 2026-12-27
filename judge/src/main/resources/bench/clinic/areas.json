@@ -1,0 +1,50 @@
+{
+  "appointments": [
+    "src/main/java/com/example/clinic/appointment/AppointmentController.java",
+    "src/main/java/com/example/clinic/appointment/AppointmentService.java",
+    "src/main/java/com/example/clinic/appointment/AppointmentDtos.java",
+    "src/main/java/com/example/clinic/appointment/Appointment.java",
+    "src/main/java/com/example/clinic/appointment/AppointmentRepository.java",
+    "src/main/java/com/example/clinic/appointment/Parties.java",
+    "src/main/java/com/example/clinic/appointment/AppointmentViews.java",
+    "src/main/java/com/example/clinic/slot/Slot.java",
+    "src/main/java/com/example/clinic/slot/SlotRepository.java",
+    "src/main/java/com/example/clinic/credit/CreditLedger.java"
+  ],
+  "refunds": [
+    "src/main/java/com/example/clinic/appointment/AppointmentController.java",
+    "src/main/java/com/example/clinic/appointment/RefundService.java",
+    "src/main/java/com/example/clinic/appointment/Refund.java",
+    "src/main/java/com/example/clinic/appointment/RefundRepository.java",
+    "src/main/java/com/example/clinic/appointment/AppointmentDtos.java",
+    "src/main/java/com/example/clinic/appointment/Parties.java",
+    "src/main/java/com/example/clinic/credit/CreditLedger.java"
+  ],
+  "accounts": [
+    "src/main/java/com/example/clinic/user/AuthController.java",
+    "src/main/java/com/example/clinic/user/UserService.java",
+    "src/main/java/com/example/clinic/user/UserDtos.java",
+    "src/main/java/com/example/clinic/user/User.java",
+    "src/main/java/com/example/clinic/user/ProfileController.java"
+  ],
+  "top-ups": [
+    "src/main/java/com/example/clinic/topup/TopUpController.java",
+    "src/main/java/com/example/clinic/topup/TopUpService.java",
+    "src/main/java/com/example/clinic/topup/WebhookSignature.java",
+    "src/main/java/com/example/clinic/topup/TopUp.java",
+    "src/main/java/com/example/clinic/topup/TopUpRepository.java",
+    "src/main/java/com/example/clinic/web/ApiExceptionHandler.java"
+  ],
+  "password-reset": [
+    "src/main/java/com/example/clinic/user/AuthController.java",
+    "src/main/java/com/example/clinic/user/PasswordResetService.java",
+    "src/main/java/com/example/clinic/user/PasswordResetToken.java",
+    "src/main/java/com/example/clinic/user/PasswordResetTokenRepository.java"
+  ],
+  "admin": [
+    "src/main/java/com/example/clinic/security/SecurityConfig.java",
+    "src/main/java/com/example/clinic/user/AdminController.java",
+    "src/main/java/com/example/clinic/user/ProfileController.java",
+    "src/main/java/com/example/clinic/user/Role.java"
+  ]
+}

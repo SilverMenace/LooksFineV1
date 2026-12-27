@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: looksfine-platform
+  datasource:
+    url: ${LOOKSFINE_DB_URL:jdbc:postgresql://localhost:5432/looksfine}
+    username: ${LOOKSFINE_DB_USER:looksfine}
+    password: ${LOOKSFINE_DB_PASSWORD}
+  web:
+    resources:
+      cache:
+        period: 0
+
+looksfine:
+  # One folder per sample app (payments, clinic) under here.
+  targets: ${LOOKSFINE_TARGETS:/opt/looksfine/target}
+  # Hunt mode opens after this many finished guided rounds.
+  hunt-unlocks-after: 2
+  # About one hunt round in five has nothing wrong.
+  clean-round-chance: 0.2
+  session-days: 14
+  # The follow-up interview after a round. Any OpenAI-style chat server works; the default is Ollama on
+  # this machine. With it off (or the model not running) the game is the same, minus the interview.
+  interview:
+    enabled: ${LOOKSFINE_INTERVIEW_ENABLED:true}
+    url: ${LOOKSFINE_INTERVIEW_URL:http://host.docker.internal:11434/v1}
+    model: ${LOOKSFINE_INTERVIEW_MODEL:qwen3.5:9b}
+    api-key: ${LOOKSFINE_INTERVIEW_KEY:}
+    # Qwen 3.5 thinks before it answers unless told not to; questions don't need it, and it triples the wait.
+    reasoning-effort: ${LOOKSFINE_INTERVIEW_REASONING:none}
+    timeout-seconds: 180
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+server:
+  error:
+    include-message: never

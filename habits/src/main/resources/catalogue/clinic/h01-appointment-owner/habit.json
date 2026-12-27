@@ -1,0 +1,29 @@
+{
+  "id": "h01",
+  "number": 1,
+  "title": "Appointment lookup doesn't check who it belongs to",
+  "level": "easy",
+  "feature": "Appointments",
+  "description": "Anyone who is logged in can open any appointment by its number, including other patients'.",
+  "featureHint": "Look at how a single appointment is fetched.",
+  "question": "Who is allowed to see this appointment, and does the code ever check that?",
+  "rule": "Being logged in doesn't mean it's yours.",
+  "explanation": "The appointment endpoint needs a login, so it feels protected. But the service finds the appointment by its id and returns it without asking whether the caller is that appointment's patient or doctor. Appointment ids are plain counting numbers, so anyone can try 41, 42, 43 and read who is seeing which doctor, when, and for how much: medical information. The fix is one ownership check before returning it, answering 404 when the caller is neither the patient nor the doctor, so the id doesn't even confirm the appointment exists.",
+  "allowedFiles": [
+    "src/main/java/com/example/clinic/appointment/AppointmentService.java"
+  ],
+  "maxChangedLines": 10,
+  "plants": [
+    "a"
+  ],
+  "benchmark": {
+    "area": "appointments",
+    "types": [
+      "access-control"
+    ],
+    "locations": [
+      "AppointmentService.get",
+      "AppointmentController.get"
+    ]
+  }
+}

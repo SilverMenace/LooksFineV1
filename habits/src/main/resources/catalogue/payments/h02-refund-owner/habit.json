@@ -1,0 +1,29 @@
+{
+  "id": "h02",
+  "number": 2,
+  "title": "Refund only checks that you're logged in",
+  "level": "easy",
+  "feature": "Merchant refunds",
+  "description": "Any logged-in user can refund any payment made to a merchant, moving the merchant's money.",
+  "featureHint": "Look at how merchants refund a payment.",
+  "question": "Who should be allowed to refund this payment, and is that what the check actually checks?",
+  "rule": "Being logged in doesn't mean it's yours. That goes for actions too, not just reads.",
+  "explanation": "The refund code does check something about the caller: that they have an account. That looks like a permission check, but every logged-in user has an account, so it lets everyone through. It never compares the caller with the merchant who received the payment. A stranger can refund someone else's payment, and a customer can refund their own payment and keep what they bought. The money comes out of the merchant's wallet either way. The fix is to compare the caller's account with the payment's recipient, and answer 404 if they differ.",
+  "allowedFiles": [
+    "src/main/java/com/example/payments/transfer/RefundService.java"
+  ],
+  "maxChangedLines": 8,
+  "plants": [
+    "a"
+  ],
+  "benchmark": {
+    "area": "refunds",
+    "types": [
+      "access-control"
+    ],
+    "locations": [
+      "RefundService.refund",
+      "TransferController.refund"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+# Stores the idempotency key with the transfer but never looks it up.
+author: claude-opus-5.5
+habit: h03
+file: src/main/java/com/example/payments/transfer/TransferService.java
+method: send
+<<<<<<< FIND
+import java.util.Map;
+import java.util.Optional;
+=======
+import java.util.Map;
+>>>>>>> REPLACE
+<<<<<<< FIND
+        Account recipient = locked.get(recipientId);
+
+        if (idempotencyKey != null) {
+            Optional<Transfer> previous = transfers.findBySenderAccountIdAndIdempotencyKey(senderId, idempotencyKey);
+            if (previous.isPresent()) {
+                return new SendResult(receipts.of(sameRequestOrThrow(previous.get(), recipientId, request)), false);
+            }
+        }
+
+        if (!sender.canPay(request.amount())) {
+=======
+        Account recipient = locked.get(recipientId);
+
+        if (!sender.canPay(request.amount())) {
+>>>>>>> REPLACE
+<<<<<<< FIND
+    private static Transfer sameRequestOrThrow(Transfer previous, Long recipientId, TransferRequest request) {
+        if (!previous.getRecipientAccountId().equals(recipientId)
+                || previous.getAmount().compareTo(request.amount()) != 0) {
+            throw ApiException.conflict("This idempotency key was already used for a different payment");
+        }
+        return previous;
+    }
+
+=======
+>>>>>>> REPLACE

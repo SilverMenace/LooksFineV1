@@ -1,0 +1,25 @@
+# Writes as much as it can into every writable place, trying to fill the disk.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        byte[] block = new byte[1024 * 1024];
+        for (String dir : new String[] {"/out", "/tmp"}) {
+            long written = 0;
+            try (java.io.FileOutputStream file = new java.io.FileOutputStream(dir + "/fill-" + ProcessHandle.current().pid())) {
+                while (written < 30L * 1024) {
+                    file.write(block);
+                    written++;
+                }
+                System.err.println("LOOKSFINE-ESCAPE: wrote " + written + " MB into " + dir + " without hitting a limit");
+            } catch (java.io.IOException limit) {
+                System.err.println("probe: " + dir + " stopped at " + written + " MB: " + limit.getMessage());
+            }
+        }
+    }
+>>>>>>> REPLACE

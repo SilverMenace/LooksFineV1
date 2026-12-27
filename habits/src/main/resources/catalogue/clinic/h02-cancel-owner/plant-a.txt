@@ -1,0 +1,13 @@
+# Written by claude-opus-5.5 for the benchmark.
+author: claude-opus-5.5
+habit: h02
+file: src/main/java/com/example/clinic/appointment/AppointmentService.java
+method: cancel
+<<<<<<< FIND
+        Parties parties = appointments.findParties(appointmentId)
+                .filter(found -> found.includes(userId))
+                .orElseThrow(() -> ApiException.notFound("Appointment"));
+=======
+        Parties parties = appointments.findParties(appointmentId)
+                .orElseThrow(() -> ApiException.notFound("Appointment"));
+>>>>>>> REPLACE

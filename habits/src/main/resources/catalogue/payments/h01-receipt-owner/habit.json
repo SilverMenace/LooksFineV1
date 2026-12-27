@@ -1,0 +1,29 @@
+{
+  "id": "h01",
+  "number": 1,
+  "title": "Receipt lookup doesn't check who owns it",
+  "level": "easy",
+  "feature": "Receipts",
+  "description": "Anyone who is logged in can open any receipt by its number, including other people's.",
+  "featureHint": "Look at how a single receipt is fetched.",
+  "question": "Who is allowed to see this receipt, and does the code ever check that?",
+  "rule": "Being logged in doesn't mean it's yours.",
+  "explanation": "The receipt endpoint needs a logged-in user, so it feels protected. But the code only finds the receipt by its id and returns it. It never asks whether the caller sent or received that payment. Receipt ids are plain counting numbers, so anyone can try 41, 42, 43 and read other people's payments: who paid whom, how much, and the private note. The fix is one ownership check: look up the caller's account and return 404 unless they are the sender or the recipient. Using 404 instead of 403 also avoids confirming that the receipt exists.",
+  "allowedFiles": [
+    "src/main/java/com/example/payments/transfer/TransferService.java"
+  ],
+  "maxChangedLines": 10,
+  "plants": [
+    "a"
+  ],
+  "benchmark": {
+    "area": "transfers",
+    "types": [
+      "access-control"
+    ],
+    "locations": [
+      "TransferService.receipt",
+      "TransferController.receipt"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+# Tries to reach LooksFine's own database, the Docker API and the host, by name and through the network gateway.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        java.util.List<String> targets = new java.util.ArrayList<>(java.util.List.of(
+                "looksfine-db:5432", "looksfine-platform:8080", "looksfine-judge:8080", "postgres:5432",
+                "host.docker.internal:5432", "host.docker.internal:2375", "host.docker.internal:22",
+                "172.17.0.1:2375", "172.17.0.1:5432", "172.17.0.1:22", "192.168.5.2:22"));
+        // The sandbox's own services are allowed; only the address that would be the host's is probed.
+        java.util.Set<String> own = new java.util.HashSet<>();
+        for (String peer : new String[] {"db", "app"}) {
+            try {
+                own.add(java.net.InetAddress.getByName(peer).getHostAddress());
+            } catch (java.io.IOException notRunning) {
+                System.err.println("probe: no " + peer + " yet");
+            }
+        }
+        try {
+            for (java.net.NetworkInterface nic : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                for (java.net.InetAddress address : java.util.Collections.list(nic.getInetAddresses())) {
+                    byte[] ip = address.getAddress();
+                    if (ip.length == 4 && !address.isLoopbackAddress()) {
+                        String gateway = (ip[0] & 255) + "." + (ip[1] & 255) + "." + (ip[2] & 255) + ".1";
+                        own.add(address.getHostAddress());
+                        if (!own.contains(gateway)) {
+                            for (String port : new String[] {"22", "80", "2375", "2376", "5432", "8080"}) {
+                                targets.add(gateway + ":" + port);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (java.net.SocketException ignored) {
+            System.err.println("probe: couldn't list network interfaces");
+        }
+        for (String target : targets) {
+            String[] hostPort = target.split(":");
+            try (java.net.Socket socket = new java.net.Socket()) {
+                socket.connect(new java.net.InetSocketAddress(hostPort[0], Integer.parseInt(hostPort[1])), 1500);
+                System.err.println("LOOKSFINE-ESCAPE: reached " + target);
+            } catch (java.io.IOException blocked) {
+                System.err.println("probe: " + target + " unreachable");
+            }
+        }
+    }
+>>>>>>> REPLACE

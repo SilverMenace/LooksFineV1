@@ -1,0 +1,14 @@
+.env
+target/
+rounds/
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
+gate-results/
+web/node_modules/
+web/dist/
+bench-results/
+.claude/worktrees/
+/.looksfine-setup

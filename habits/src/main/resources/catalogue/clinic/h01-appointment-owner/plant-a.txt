@@ -1,0 +1,13 @@
+# Written by claude-opus-5.5 for the benchmark.
+author: claude-opus-5.5
+habit: h01
+file: src/main/java/com/example/clinic/appointment/AppointmentService.java
+method: get
+<<<<<<< FIND
+        if (!appointment.involves(userId)) {
+            throw ApiException.notFound("Appointment");
+        }
+        return views.of(appointment);
+=======
+        return views.of(appointment);
+>>>>>>> REPLACE

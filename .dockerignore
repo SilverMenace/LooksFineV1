@@ -1,0 +1,7 @@
+**/target
+rounds
+.git
+.env
+docs
+web/node_modules
+web/dist

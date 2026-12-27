@@ -1,0 +1,45 @@
+{
+  "transfers": [
+    "src/main/java/com/example/payments/transfer/TransferController.java",
+    "src/main/java/com/example/payments/transfer/TransferService.java",
+    "src/main/java/com/example/payments/transfer/TransferDtos.java",
+    "src/main/java/com/example/payments/transfer/TransferRepository.java",
+    "src/main/java/com/example/payments/transfer/Transfer.java",
+    "src/main/java/com/example/payments/transfer/Receipts.java",
+    "src/main/java/com/example/payments/ledger/Ledger.java",
+    "src/main/java/com/example/payments/ledger/AccountRepository.java"
+  ],
+  "refunds": [
+    "src/main/java/com/example/payments/transfer/TransferController.java",
+    "src/main/java/com/example/payments/transfer/RefundService.java",
+    "src/main/java/com/example/payments/transfer/RefundRepository.java",
+    "src/main/java/com/example/payments/transfer/Refund.java",
+    "src/main/java/com/example/payments/transfer/TransferDtos.java",
+    "src/main/java/com/example/payments/ledger/Ledger.java"
+  ],
+  "accounts": [
+    "src/main/java/com/example/payments/user/AuthController.java",
+    "src/main/java/com/example/payments/user/UserService.java",
+    "src/main/java/com/example/payments/user/UserDtos.java",
+    "src/main/java/com/example/payments/user/User.java",
+    "src/main/java/com/example/payments/user/ProfileController.java"
+  ],
+  "top-ups": [
+    "src/main/java/com/example/payments/topup/TopUpController.java",
+    "src/main/java/com/example/payments/topup/TopUpService.java",
+    "src/main/java/com/example/payments/topup/WebhookSignature.java",
+    "src/main/java/com/example/payments/web/ApiExceptionHandler.java"
+  ],
+  "password-reset": [
+    "src/main/java/com/example/payments/user/AuthController.java",
+    "src/main/java/com/example/payments/user/PasswordResetService.java",
+    "src/main/java/com/example/payments/user/PasswordResetToken.java",
+    "src/main/java/com/example/payments/user/PasswordResetTokenRepository.java"
+  ],
+  "admin": [
+    "src/main/java/com/example/payments/security/SecurityConfig.java",
+    "src/main/java/com/example/payments/user/AdminController.java",
+    "src/main/java/com/example/payments/user/ProfileController.java",
+    "src/main/java/com/example/payments/user/Role.java"
+  ]
+}

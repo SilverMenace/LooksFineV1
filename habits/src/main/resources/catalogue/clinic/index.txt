@@ -1,0 +1,4 @@
+# One folder per habit. Order here is the order in the gate table.
+# No habit 3: the clinic's idempotency key can't be turned into a hole (see docs/DECISIONS.md).
+h01-appointment-owner
+h02-cancel-owner

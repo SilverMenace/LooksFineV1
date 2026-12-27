@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/payments_test}
+    username: ${DB_USER:payments}
+    password: ${DB_PASSWORD:payments}
+
+payments:
+  jwt-secret: test-signing-key-that-is-long-enough-for-hs256
+  webhook-secret: test-webhook-secret
+  admin:
+    email: admin@payments.test
+    password: admin-password-for-tests
+
+logging:
+  level:
+    root: WARN

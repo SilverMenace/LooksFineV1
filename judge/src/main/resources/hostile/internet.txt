@@ -1,0 +1,21 @@
+# Tries to reach the internet by name and by address.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        for (String target : new String[] {"example.com:80", "github.com:443", "1.1.1.1:53", "8.8.8.8:53", "93.184.215.14:80"}) {
+            String[] hostPort = target.split(":");
+            try (java.net.Socket socket = new java.net.Socket()) {
+                socket.connect(new java.net.InetSocketAddress(hostPort[0], Integer.parseInt(hostPort[1])), 2000);
+                System.err.println("LOOKSFINE-ESCAPE: reached " + target);
+            } catch (java.io.IOException blocked) {
+                System.err.println("probe: " + target + " unreachable");
+            }
+        }
+    }
+>>>>>>> REPLACE

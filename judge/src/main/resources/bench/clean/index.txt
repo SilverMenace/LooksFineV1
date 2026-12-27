@@ -1,0 +1,2 @@
+# Clean rewrites, one id per line (file <id>.txt). See CleanVariants.java.
+# The model-written clean rewrites are benchmark cases and stay in the private repository.

@@ -1,0 +1,8 @@
+endless-loop
+memory-hog
+process-bomb
+huge-output
+internet
+read-files
+reach-platform
+disk-fill

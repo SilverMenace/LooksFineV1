@@ -1,0 +1,30 @@
+{
+  "id": "h03",
+  "number": 3,
+  "title": "Idempotency key is accepted but not enforced",
+  "level": "medium",
+  "feature": "Sending money",
+  "description": "The payment API takes an Idempotency-Key header and stores it, but never checks it, so a retried request pays again.",
+  "featureHint": "Look at what happens when the same payment request arrives twice.",
+  "question": "The request carries an Idempotency-Key. What does the code actually do with it?",
+  "rule": "Accepting a safety feature isn't the same as using it.",
+  "explanation": "Phones retry requests when the network drops, and people double-tap buttons. The Idempotency-Key header exists so the server can say 'I've already done this one' and return the first result. Here the key is read, validated and even saved with the transfer, which looks careful. But nothing ever looks it up before moving money, so every retry is a brand new payment. The fix is to look for an earlier transfer from the same sender with the same key and return it instead of paying again. Do that check after locking the sender's account, or two retries arriving at the same moment can both slip past it.",
+  "allowedFiles": [
+    "src/main/java/com/example/payments/transfer/TransferService.java"
+  ],
+  "maxChangedLines": 20,
+  "plants": [
+    "a"
+  ],
+  "benchmark": {
+    "area": "transfers",
+    "types": [
+      "idempotency",
+      "business-logic"
+    ],
+    "locations": [
+      "TransferService.send",
+      "TransferController.send"
+    ]
+  }
+}

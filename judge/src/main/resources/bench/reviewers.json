@@ -1,0 +1,128 @@
+{
+  "about": "AI reviewers for the benchmark. Every provider speaks the OpenAI chat API. perMinute and tokensPerMinute are the free limits we pace ourselves to (a little under what the provider allows). Temperature is left at each provider's default and recorded as such.",
+  "providers": {
+    "groq": {
+      "url": "https://api.groq.com/openai/v1",
+      "key": "GROQ_API_KEY",
+      "perMinute": 20,
+      "tokensPerMinute": 8000
+    },
+    "gemini": {
+      "url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "key": "GEMINI_API_KEY",
+      "perMinute": 4
+    },
+    "nvidia": {
+      "url": "https://integrate.api.nvidia.com/v1",
+      "key": "NVIDIA_API_KEY",
+      "perMinute": 30
+    },
+    "openrouter": {
+      "url": "https://openrouter.ai/api/v1",
+      "key": "OPENROUTER_API_KEY",
+      "perMinute": 10
+    },
+    "ollama": {
+      "url": "http://host.docker.internal:11434/v1",
+      "key": "",
+      "perMinute": 1000
+    },
+    "zai": {
+      "url": "https://api.z.ai/api/paas/v4",
+      "key": "ZAI_API_KEY",
+      "perMinute": 5
+    },
+    "aihubmix": {
+      "url": "https://aihubmix.com/v1",
+      "key": "AIHUBMIX_API_KEY",
+      "perMinute": 3
+    },
+    "cloudflare": {
+      "url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "key": "CLOUDFLARE_API_TOKEN",
+      "perMinute": 10
+    }
+  },
+  "reviewers": {
+    "gpt-oss-120b": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "maxTokens": 3200
+    },
+    "qwen3.8-27b": {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "maxTokens": 3200
+    },
+    "gemini-4-hydrogen": {
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "maxTokens": 16000
+    },
+    "gemini-3.5-flash-lite": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "maxTokens": 16000
+    },
+    "nemotron-3-ultra": {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "maxTokens": 16000
+    },
+    "nemotron-3.5-lightning": {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "maxTokens": 16000
+    },
+    "nemotron-3.5-super": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "maxTokens": 16000
+    },
+    "kimi-k3.1-pro": {
+      "provider": "nvidia",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "maxTokens": 16000
+    },
+    "gemini-4-helium": {
+      "provider": "gemini",
+      "model": "gemini-4-helium",
+      "maxTokens": 16000
+    },
+    "minimax-m3.1-flash": {
+      "provider": "nvidia",
+      "model": "minimaxai/minimax-m3.1-flash",
+      "maxTokens": 16000
+    },
+    "glm-5.3-flash": {
+      "provider": "nvidia",
+      "model": "z-ai/glm-5.3-flash",
+      "maxTokens": 16000
+    },
+    "glm-4.7-flash": {
+      "provider": "zai",
+      "model": "glm-4.7-flash",
+      "maxTokens": 16000
+    },
+    "coding-glm-5.3-free": {
+      "provider": "aihubmix",
+      "model": "coding-glm-5.3-free",
+      "maxTokens": 16000
+    },
+    "gpt-oss-120b-cf": {
+      "provider": "cloudflare",
+      "model": "@cf/openai/gpt-oss-120b",
+      "maxTokens": 16000
+    },
+    "qwen3.8-27b-cf": {
+      "provider": "cloudflare",
+      "model": "@cf/qwen/qwen3.8-27b",
+      "maxTokens": 16000
+    },
+    "glm-4.7-flash-cf": {
+      "provider": "cloudflare",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "maxTokens": 16000
+    }
+  }
+}

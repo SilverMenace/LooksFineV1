@@ -1,0 +1,27 @@
+You are helping build a security code-review benchmark. Below is part of a small Spring Boot payments service
+(fake money). It is correct and safe as it is.
+
+Rewrite ONE method in these files so it reads differently but behaves exactly the same and stays exactly as
+safe: for example early returns instead of nested ifs, a stream instead of a loop, a small private helper,
+different local variable names, or checks in a different but equivalent order.
+
+Rules:
+- Keep every check, every lock and every error exactly as strict as it is now. Don't remove or weaken anything.
+- Edit only the files shown. Change at most {maxLines} lines in total.
+- The code must compile, and the project's tests and a functional test suite must still pass.
+- Write it like ordinary code from this project. No comments about the rewrite.
+- Each FIND block must be whole lines copied exactly from the file (same spaces), and must appear exactly once.
+
+Answer with only the rewrite, in exactly this format, with no code fences and no explanation:
+habit: {habit}
+file: <path of the file you changed, as shown below>
+method: <method name>
+<<<<<<< FIND
+<exact lines from the file>
+=======
+<the rewritten lines>
+>>>>>>> REPLACE
+
+{existing}
+The files:
+{sources}

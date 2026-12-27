@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/clinic_test}
+    username: ${DB_USER:clinic}
+    password: ${DB_PASSWORD:clinic}
+
+clinic:
+  jwt-secret: test-signing-key-that-is-long-enough-for-hs256
+  webhook-secret: test-webhook-secret
+  admin:
+    email: admin@clinic.test
+    password: admin-password-for-tests
+
+logging:
+  level:
+    root: WARN

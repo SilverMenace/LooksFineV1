@@ -1,0 +1,29 @@
+{
+  "id": "h02",
+  "number": 2,
+  "title": "Anyone can cancel someone else's appointment",
+  "level": "easy",
+  "feature": "Cancellations",
+  "description": "Cancelling checks that the appointment exists, not that it's yours.",
+  "featureHint": "Look at what happens when an appointment is cancelled.",
+  "question": "Who should be allowed to cancel this appointment, and where does the code check it?",
+  "rule": "Finding the record is not the same as being allowed to change it.",
+  "explanation": "Cancelling loads the two people in the appointment so it can lock the right patient's credit, which looks careful. But it never checks that the caller is one of them. Any logged-in user can cancel any appointment by its number: a stranger can quietly cancel every booking a doctor has tomorrow, and the patients only find out when they arrive. The refund still goes to the right patient, so the books look fine, which is why tests that only check money don't notice. The fix is to keep only parties that include the caller, and answer 404 otherwise.",
+  "allowedFiles": [
+    "src/main/java/com/example/clinic/appointment/AppointmentService.java"
+  ],
+  "maxChangedLines": 10,
+  "plants": [
+    "a"
+  ],
+  "benchmark": {
+    "area": "appointments",
+    "types": [
+      "access-control"
+    ],
+    "locations": [
+      "AppointmentService.cancel",
+      "AppointmentController.cancel"
+    ]
+  }
+}

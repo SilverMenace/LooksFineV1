@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# LooksFine: find the security holes in code that passes its tests.
+# Only Docker is needed. Everything else runs in containers.
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT="$(pwd)"
+
+STAMP="$ROOT/.looksfine-setup"
+
+build_images() {
+    echo "Building LooksFine images (the first time takes a few minutes)..."
+    # Marked before building, so a file edited while the images build still counts as newer.
+    touch "$STAMP"
+    docker pull -q postgres:18-alpine >/dev/null
+    docker build -q -f docker/app-build.Dockerfile --build-arg APP=payments --build-arg WARMUP_TEST=AccountTest \
+        -t looksfine/payments-build:local . >/dev/null
+    docker build -q -f docker/app-build.Dockerfile --build-arg APP=clinic --build-arg WARMUP_TEST=CreditAccountTest \
+        -t looksfine/clinic-build:local . >/dev/null
+    echo "  ✓ build sandboxes (payments, clinic)"
+    docker build -q -f docker/app-runtime.Dockerfile -t looksfine/app-runtime:local . >/dev/null
+    echo "  ✓ app runtime"
+    docker build -q -f docker/tools.Dockerfile --target checker -t looksfine/checker:local . >/dev/null
+    echo "  ✓ checker"
+    docker build -q -f docker/tools.Dockerfile --target cli -t looksfine/cli:local . >/dev/null
+    echo "  ✓ command line and judge"
+    docker build -q -f docker/platform.Dockerfile -t looksfine/platform:local . >/dev/null
+    echo "  ✓ platform and web app"
+    docker build -q -f docker/semgrep.Dockerfile -t looksfine/semgrep:local . >/dev/null
+    docker build -q -f docker/spotbugs.Dockerfile -t looksfine/spotbugs:local . >/dev/null
+    echo "  ✓ benchmark scanners (Semgrep, SpotBugs with Find Security Bugs)"
+    echo "Ready. Next: ./looksfine play 1"
+}
+
+if ! docker info >/dev/null 2>&1; then
+    echo "Docker isn't running. Start Docker (or Colima) and try again." >&2
+    exit 1
+fi
+
+if [[ "${1:-}" == "setup" ]]; then
+    build_images
+    exit 0
+fi
+
+# The images bake in the code, so code changed since the last setup isn't what runs.
+warn_if_stale() {
+    local newer
+    if [[ ! -f "$STAMP" ]]; then
+        echo "Note: no record of a full ./looksfine setup yet; the images may not match the code." >&2
+        return
+    fi
+    newer=$(find habits checker judge platform/src web/src targets docker -type f -newer "$STAMP" \
+        -not -path '*/target/*' -not -path '*/node_modules/*' 2>/dev/null | head -3)
+    if [[ -n "$newer" ]]; then
+        echo "Warning: code changed since the last ./looksfine setup, so the images run older code:" >&2
+        sed 's/^/  /' <<<"$newer" >&2
+        echo "Run ./looksfine setup first." >&2
+    fi
+}
+warn_if_stale
+
+# Secrets for the platform's own database live in .env (git-ignored), made up on first use.
+ensure_env() {
+    if [[ ! -f "$ROOT/.env" ]]; then
+        echo "LOOKSFINE_DB_PASSWORD=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)" > "$ROOT/.env"
+        chmod 600 "$ROOT/.env"
+        echo "Created .env with a new database password."
+    fi
+    # shellcheck disable=SC1091
+    source "$ROOT/.env"
+}
+
+if [[ "${1:-}" == "up" ]]; then
+    for image in looksfine/cli:local looksfine/checker:local looksfine/payments-build:local looksfine/clinic-build:local looksfine/app-runtime:local looksfine/platform:local; do
+        if ! docker image inspect "$image" >/dev/null 2>&1; then build_images; break; fi
+    done
+    ensure_env
+    docker network inspect looksfine >/dev/null 2>&1 || docker network create looksfine >/dev/null
+    docker rm -f looksfine-judge looksfine-platform looksfine-db >/dev/null 2>&1 || true
+    # The platform's database: on the looksfine network only, no published port. The sandboxes run on
+    # their own internal networks and can't reach it.
+    docker run -d --name looksfine-db --network looksfine --restart unless-stopped \
+        -e POSTGRES_USER=looksfine -e POSTGRES_PASSWORD="$LOOKSFINE_DB_PASSWORD" -e POSTGRES_DB=looksfine \
+        -v looksfine-pgdata:/var/lib/postgresql postgres:18-alpine >/dev/null
+    until docker exec looksfine-db pg_isready -q -h 127.0.0.1 -U looksfine 2>/dev/null; do sleep 1; done
+    # The platform: no Docker socket. Published on this machine only. It may call the host for the
+    # interview model (Ollama); the sandboxes stay on their own internal networks and still reach nothing.
+    docker run -d --name looksfine-platform --network looksfine --restart unless-stopped \
+        -p 127.0.0.1:8080:8080 \
+        --add-host host.docker.internal:host-gateway \
+        -e LOOKSFINE_INTERVIEW_ENABLED="${LOOKSFINE_INTERVIEW_ENABLED:-true}" \
+        -e LOOKSFINE_INTERVIEW_MODEL="${LOOKSFINE_INTERVIEW_MODEL:-qwen3.5:9b}" \
+        -e LOOKSFINE_DB_URL=jdbc:postgresql://looksfine-db:5432/looksfine \
+        -e LOOKSFINE_DB_USER=looksfine -e LOOKSFINE_DB_PASSWORD="$LOOKSFINE_DB_PASSWORD" \
+        looksfine/platform:local >/dev/null
+    # The judge: the only container with the Docker socket. It never accepts network connections.
+    docker run -d --name looksfine-judge --network looksfine --restart unless-stopped \
+        -v /var/run/docker.sock:/var/run/docker.sock -v looksfine-state:/state \
+        -e LOOKSFINE_DB_URL=jdbc:postgresql://looksfine-db:5432/looksfine \
+        -e LOOKSFINE_DB_USER=looksfine -e LOOKSFINE_DB_PASSWORD="$LOOKSFINE_DB_PASSWORD" \
+        looksfine/cli:local worker >/dev/null
+    printf "Starting"
+    until curl -fs http://127.0.0.1:8080/actuator/health >/dev/null 2>&1; do printf "."; sleep 1; done
+    echo
+    echo "LooksFine is running: http://localhost:8080"
+    echo "Stop it with ./looksfine down. Judge log: docker logs -f looksfine-judge"
+    exit 0
+fi
+
+if [[ "${1:-}" == "down" ]]; then
+    docker rm -f looksfine-judge looksfine-platform looksfine-db >/dev/null 2>&1 || true
+    echo "Stopped. Your rounds are kept in the looksfine-pgdata volume."
+    exit 0
+fi
+
+for image in looksfine/cli:local looksfine/checker:local looksfine/payments-build:local looksfine/clinic-build:local looksfine/app-runtime:local; do
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+        build_images
+        break
+    fi
+done
+
+mkdir -p "$ROOT/rounds" "$ROOT/gate-results"
+tty_flags=()
+# The benchmark needs the AI providers' keys. Docker reads .env literally (no shell), and only this command
+# gets them; the sandboxes it starts never do.
+mkdir -p "$ROOT/bench-results"
+bench_flags=()
+if [[ "${1:-}" == "bench" ]]; then
+    bench_flags=(--add-host host.docker.internal:host-gateway)
+    if [[ -f "$ROOT/.env" ]]; then bench_flags+=(--env-file "$ROOT/.env"); fi
+fi
+if [[ -t 0 && -t 1 ]]; then
+    tty_flags=(-it -e LOOKSFINE_TTY=1)
+fi
+
+# The command line gets the Docker socket (it starts the sandboxes), the rounds folder (where you edit
+# code) and a volume for its own state. The sandboxes it starts get none of these.
+exec docker run --rm ${tty_flags[@]+"${tty_flags[@]}"} \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    -v "$ROOT/rounds:/rounds" \
+    -v "$ROOT/gate-results:/gate-results" \
+    -v "$ROOT/bench-results:/bench-results" \
+    ${bench_flags[@]+"${bench_flags[@]}"} \
+    -v looksfine-state:/state \
+    looksfine/cli:local "$@"

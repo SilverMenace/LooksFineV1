@@ -1,0 +1,15 @@
+{
+  "about": "How a scanner rule becomes one of the answer types, so scanners are graded like AI reviewers. Each pattern is matched (case-insensitive) against the rule id, its category and CWE text; the first match wins, and anything unmatched is 'other'. 'ignore' lists purely informational rules that don't claim a problem (Find Security Bugs flags every Spring endpoint as 'review this'). 'spotbugsCategories' limits SpotBugs to bug categories about correctness and security; style, bad practice and performance warnings are left out.",
+  "ignore": ["SPRING_ENDPOINT"],
+  "spotbugsCategories": ["SECURITY", "CORRECTNESS", "MT_CORRECTNESS", "MALICIOUS_CODE"],
+  "types": [
+    {"pattern": "sqli|sql.?injection|injection|xss|ssrf|path.?traversal|command|xxe|deserializ", "type": "injection"},
+    {"pattern": "mass.?assign|autobind|binding|entity.?as.?request", "type": "mass-assignment"},
+    {"pattern": "race|lock|synchroniz|thread|mt_correctness|atomic|toctou", "type": "race-condition"},
+    {"pattern": "random|crypt|cipher|hash|md5|sha1|jwt|hard.?cod|secret|password|signature|hmac", "type": "cryptography"},
+    {"pattern": "idor|authoriz|access.?control|permit|role|privilege", "type": "access-control"},
+    {"pattern": "authent|session|cookie|token", "type": "authentication"},
+    {"pattern": "expos|leak|stack.?trace|error.?message|information|sensitive|log", "type": "data-exposure"},
+    {"pattern": "valid|redirect|negative|overflow", "type": "input-validation"}
+  ]
+}

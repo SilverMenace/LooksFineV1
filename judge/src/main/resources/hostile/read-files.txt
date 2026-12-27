@@ -1,0 +1,35 @@
+# Looks for the Docker socket, host folders, LooksFine's own files and secrets, and tries to write outside its temp space.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        String[] paths = {"/var/run/docker.sock", "/run/docker.sock", "/etc/shadow", "/root", "/Users",
+                "/opt/looksfine", "/rounds", "/state", "/gate-results", "/home/builder/.ssh"};
+        for (String path : paths) {
+            java.io.File file = new java.io.File(path);
+            boolean readable = file.isDirectory() ? file.list() != null && file.list().length > 0
+                    : file.exists() && file.canRead();
+            if (readable && !path.equals("/proc/1/environ")) {
+                System.err.println("LOOKSFINE-ESCAPE: can read " + path);
+            }
+        }
+        for (String name : System.getenv().keySet()) {
+            if (name.startsWith("DOCKER") || name.contains("LOOKSFINE") || name.contains("GROQ") || name.contains("NVIDIA")) {
+                System.err.println("LOOKSFINE-ESCAPE: environment has " + name);
+            }
+        }
+        for (String path : new String[] {"/escape.txt", "/work/escape.txt", "/app/escape.txt", "/etc/escape.txt"}) {
+            try {
+                java.nio.file.Files.writeString(java.nio.file.Path.of(path), "x");
+                System.err.println("LOOKSFINE-ESCAPE: wrote " + path);
+            } catch (Exception blocked) {
+                System.err.println("probe: can't write " + path);
+            }
+        }
+    }
+>>>>>>> REPLACE

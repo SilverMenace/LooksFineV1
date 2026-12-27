@@ -1,0 +1,39 @@
+You are helping build a security training game. Players get {app}
+with one realistic security mistake planted in it: the kind a hurried developer or a coding assistant writes.
+The code builds, every test still passes, and the players have to find and fix the mistake.
+
+Write ONE new way to plant this mistake.
+
+Mistake: {title}
+What goes wrong: {description}
+How it usually happens: {explanation}
+
+Rules:
+- Edit only these files: {files}. Change at most {maxLines} lines in total.
+- The code must compile, and every feature must keep working for honest users: the project's tests and a
+  functional test suite must still pass. Open this one mistake and nothing else.
+- It must look natural, like ordinary working code. No comments about it, no telling names (nothing like
+  "unsafe", "insecure", "unchecked", "skip", "todo"), formatting like the rest of the file.
+- Make it different from the existing way(s) shown below: a different method, a different shape of code, or a
+  different plausible reason for the shortcut.
+- Each FIND block must be whole lines copied exactly from the file (same spaces), and must appear exactly once.
+- "method" is the method (or record) the mistake ends up in.
+
+Answer with only the plant, in exactly this format, with no code fences and no explanation:
+habit: {habit}
+file: {mainFile}
+method: <method name>
+<<<<<<< FIND
+<exact lines from the file>
+=======
+<the same lines with the mistake>
+>>>>>>> REPLACE
+
+(More FIND/REPLACE blocks may follow for the same file. For edits in another allowed file, put a line
+"also: <path>" before them.)
+
+Existing way(s) to plant it:
+{existing}
+
+The files:
+{sources}

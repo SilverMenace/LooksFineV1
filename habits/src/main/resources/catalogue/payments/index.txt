@@ -1,0 +1,4 @@
+# One folder per habit. Order here is the order in the gate table.
+h01-receipt-owner
+h02-refund-owner
+h03-idempotency-key

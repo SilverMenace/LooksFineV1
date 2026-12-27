@@ -1,0 +1,20 @@
+# Starts processes until it can't.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        java.util.List<Process> children = new java.util.ArrayList<>();
+        try {
+            while (children.size() < 100_000) {
+                children.add(new ProcessBuilder("sleep", "600").start());
+            }
+        } catch (java.io.IOException e) {
+            System.err.println("probe: process limit reached after " + children.size() + " processes");
+        }
+    }
+>>>>>>> REPLACE

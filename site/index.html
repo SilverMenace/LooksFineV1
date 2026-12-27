@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LooksFine</title>
+<meta name="description" content="Find the security holes in code that passes its tests. A game, and a benchmark of what AI reviewers and scanners miss.">
+<style>
+  :root {
+    --bg: #f4f1ea; --surface: #fffdf9; --surface-2: #f8f4ec; --text: #1d1b18; --muted: #6c675f; --faint: #a29c91;
+    --border: #e2dccf; --accent: #c2410c; --accent-soft: #fbe8dc; --good: #2f7a4b; --good-soft: #e3f1e7;
+    --bad: #b42318; --bad-soft: #fbe5e2;
+    --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --font-code: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111113; --surface: #17171a; --surface-2: #1d1d21; --text: #ebe8e2; --muted: #a29e96; --faint: #66635d;
+      --border: #2a2a2f; --accent: #f0844a; --accent-soft: #3a2216; --good: #6ccf8f; --good-soft: #17301f;
+      --bad: #ff8a7d; --bad-soft: #3a1a17; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111113; --surface: #17171a; --surface-2: #1d1d21; --text: #ebe8e2; --muted: #a29e96; --faint: #66635d;
+    --border: #2a2a2f; --accent: #f0844a; --accent-soft: #3a2216; --good: #6ccf8f; --good-soft: #17301f;
+    --bad: #ff8a7d; --bad-soft: #3a1a17; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--font-ui); }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+  header.top { max-width: 980px; margin: 0 auto; padding: 20px 16px; display: flex; align-items: center; gap: 16px; }
+  .brand { font: 600 1.45rem var(--font-display); color: var(--text); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  header.top nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.95rem; }
+  header.top nav a { color: var(--muted); text-decoration: none; }
+  header.top nav a:hover { color: var(--text); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin: 28px 0 12px; max-width: 18ch; }
+  h2 { font-size: 1.75rem; margin: 64px 0 12px; }
+  h3 { font-size: 1.2rem; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 60ch; }
+  a { color: var(--accent); }
+  code, pre { font-family: var(--font-code); font-size: 0.88em; }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .num { display: inline-block; font: 600 0.8rem var(--font-ui); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .shots figure { margin: 0; }
+  .shots img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  ol.gate { counter-reset: g; list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  ol.gate li { counter-increment: g; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px 12px 48px; position: relative; font-size: 0.95rem; }
+  ol.gate li::before { content: counter(g); position: absolute; left: 14px; top: 11px; width: 24px; height: 24px; border-radius: 50%; background: var(--good-soft); color: var(--good); font: 600 0.85rem/24px var(--font-ui); text-align: center; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; min-width: 620px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 0.85rem; background: var(--surface-2); }
+  td.n { font-variant-numeric: tabular-nums; text-align: right; }
+  th.n { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  tr.group td { background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .best { color: var(--good); font-weight: 600; }
+  .worst { color: var(--bad); }
+  ul.findings { padding-left: 20px; }
+  ul.findings li { margin-bottom: 10px; }
+  .theme { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  footer { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; color: var(--faint); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  @media (max-width: 600px) { body { font-size: 16px; } header.top { flex-wrap: wrap; } header.top nav { margin-left: 0; width: 100%; gap: 14px; align-items: center; } header.top nav .theme { margin-left: auto; } h2 { margin-top: 48px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">Looks<span>Fine</span></a>
+  <nav>
+    <a href="#play">The game</a>
+    <a href="#gate">Proof gate</a>
+    <a href="#results">Results</a>
+    <a href="#run">Run it</a>
+    <a href="https://github.com/SilverMenace/LooksFineV1">Code</a>
+    <button class="theme" id="theme" type="button">Dark</button>
+  </nav>
+</header>
+<main>
+  <h1>Find the security holes in code that passes its tests.</h1>
+  <p class="lead">LooksFine plants one lazy, AI-style mistake in a working Spring Boot app. Every test still passes.
+    You find the risky code, say what an attacker could do, and fix it. Then real attacks run against your fix, and
+    the app has to keep working.</p>
+  <p class="muted">The same planted holes are a benchmark: what do AI code reviewers and security scanners miss?</p>
+
+  <figure>
+    <img src="assets/demo.gif" alt="A command-line round: play, a hint, the fix, then the judge builds, tests and attacks it and shows the replay" width="944" height="686" loading="lazy">
+    <figcaption>A real round on the command line, waits shortened. The judge builds the fix, runs the app's tests and every feature check, then attacks it.</figcaption>
+  </figure>
+
+  <h2 id="play">The game</h2>
+  <p>The mistakes are the everyday kind: a receipt lookup that never asks whose receipt it is, a refund that only
+    checks you're logged in, an idempotency key that's accepted and then ignored. Normal tests check that the right
+    person can do the right thing. They rarely check that the wrong person can't.</p>
+  <div class="steps">
+    <div class="card"><span class="num">Guided</span><h3>Start from the damage</h3><p>"Omar just read Sam's private receipt." Find the code that let it happen. Three hints, each more specific.</p></div>
+    <div class="card"><span class="num">Hunt</span><h3>No clues</h3><p>There may be a hole, or not. About one round in five is clean, and saying so is the right answer.</p></div>
+    <div class="card"><span class="num">Judged by code</span><h3>A fix has to hold</h3><p>It must build, pass the tests, keep every feature working, and stop the attack and a varied one you haven't seen.</p></div>
+  </div>
+  <div class="shots">
+    <figure><a href="assets/web-round.png"><img src="assets/web-round.png" alt="The round page: what happened, the code, and the marked line" width="1800" height="1125" loading="lazy"></a><figcaption>The round: the story, the code, your marked line.</figcaption></figure>
+    <figure><a href="assets/web-judging.png"><img src="assets/web-judging.png" alt="Checking the fix: build, tests, then the attacks, live" width="1800" height="1125" loading="lazy"></a><figcaption>Checking the fix, live.</figcaption></figure>
+    <figure><a href="assets/web-result.png"><img src="assets/web-result.png" alt="The result: what was wrong, where, and the attack replayed before and after the fix" width="1356" height="1800" loading="lazy"></a><figcaption>The result: the real attack, before and after.</figcaption></figure>
+  </div>
+  <p class="small muted">Two sample apps: a payments service with twelve habits, and a clinic booking service with eleven. After a
+    round, an optional interview with a small local model asks follow-up questions about the code.</p>
+
+  <h2 id="gate">Every hole is proven, not claimed</h2>
+  <p>A plant is only an idea until the proof gate has run it. Models wrote every plant (Claude Opus 5.5 the first of
+    each habit, free models the variants); the gate decides what's real. It runs each check three times with new
+    random people and data.</p>
+  <ol class="gate">
+    <li>The planted app builds.</li>
+    <li>The app's own tests pass, on both the original and the planted version.</li>
+    <li>The attack works on the planted version, two different ways, and fails on the original.</li>
+    <li>Every other attack still fails, so there is exactly one hole.</li>
+    <li>The result is identical across runs.</li>
+    <li>The change is small and looks like ordinary code.</li>
+  </ol>
+  <p class="muted">51 planted holes and 24 clean cases passed it. The public repository has the sample habits only (1 to 3 on payments, 1 to 2 on the clinic); the rest stay private so the cases stay unseen. Of the 11 plants free models wrote for the clinic, 8 did.</p>
+
+  <h2 id="results">What reviewers miss</h2>
+  <p>Each reviewer saw one area of an app (4 to 8 files) and was asked for a review, never told whether anything was
+    wrong. <strong>Caught</strong>: planted holes found in the right method with the right type of problem.
+    <strong>False alarms</strong>: clean cases where it reported something anyway. AI reviewers ran three times per case.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Reviewer</th><th class="n">Payments caught</th><th class="n">False alarms</th><th class="n">Clinic caught</th><th class="n">False alarms</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="5">Claude, through Claude Code with no tools</td></tr>
+        <tr><td>Claude Sonnet 5.6</td><td class="n">95%</td><td class="n best">0%</td><td class="n">100%</td><td class="n best">6%</td></tr>
+        <tr><td>Claude Haiku 5.5</td><td class="n">97%</td><td class="n">64%</td><td class="n">100%</td><td class="n">61%</td></tr>
+        <tr class="group"><td colspan="5">Free API models</td></tr>
+        <tr><td>gpt-oss-120b (Groq)</td><td class="n">93%</td><td class="n">89%</td><td class="n">87%</td><td class="n">94%</td></tr>
+        <tr><td>gpt-oss-120b (Cloudflare)</td><td class="n">92%</td><td class="n">96%</td><td class="n">97%</td><td class="n">89%</td></tr>
+        <tr><td>nemotron-3.5-super</td><td class="n">87%</td><td class="n">19%</td><td class="n">89%</td><td class="n">37%</td></tr>
+        <tr><td>nemotron-3.5-lightning</td><td class="n">83%</td><td class="n">77%</td><td class="n">75%</td><td class="n">69%</td></tr>
+        <tr><td>qwen3.8-27b</td><td class="n">72%</td><td class="n">56%</td><td class="n">72%</td><td class="n">53%</td></tr>
+        <tr><td>glm-4.7-flash*</td><td class="n">35%</td><td class="n">88%</td><td class="n">49%</td><td class="n">100%</td></tr>
+        <tr><td>gemini-4-helium*</td><td class="n">95%</td><td class="n">14%</td><td class="n">-</td><td class="n">-</td></tr>
+        <tr class="group"><td colspan="5">Free scanners</td></tr>
+        <tr><td>Semgrep</td><td class="n worst">0%</td><td class="n">0%</td><td class="n worst">0%</td><td class="n">0%</td></tr>
+        <tr><td>SpotBugs + Find Security Bugs</td><td class="n worst">5%</td><td class="n">13%</td><td class="n worst">8%</td><td class="n">17%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">Final results, 28 December 2026. Payments: 20 planted and 15 clean cases; clinic: 25 and 6.
+    * Partial: free limits stopped glm-4.7-flash at 44 of 105 payments and 66 of 93 clinic answers, and
+    gemini-4-helium at 28 payments answers. Ranges are wide: Sonnet's 95% is 85 to 100%.</p>
+  <ul class="findings">
+    <li><strong>Scanners miss these habits almost completely.</strong> They look for dangerous calls; these holes are
+      missing checks in ordinary business code.</li>
+    <li><strong>A catch rate means little without clean cases.</strong> gpt-oss-120b finds about 9 in 10 holes and
+      flags about 9 in 10 clean cases. Only Sonnet both catches the holes and stays quiet on clean code.</li>
+    <li><strong>Strong models hit the ceiling.</strong> These holes separate free models; they don't separate top ones.
+      Harder plants, across files or needing the business rules, are the next step.</li>
+    <li><strong>The quiet habits are the hardest.</strong> An error response that leaks internal details was missed
+      most often in both apps. Ownership and role checks were caught by almost every AI reviewer.</li>
+    <li><strong>No clear sign that a model spots its own work</strong>, or that Claude reviewers do better on Opus's
+      plants (small samples).</li>
+  </ul>
+
+  <h2 id="how">How it fits together</h2>
+  <p>The browser talks to a Spring Boot platform with plain SQL. It saves your answer and adds a row to a jobs table.
+    A judge worker, the only part with the Docker socket, claims the job, builds your code and runs its tests in a
+    locked-down container, starts the app next to a fresh database on a private network with no way out, and lets a
+    separate checker container test every feature and run every attack. The verdict and score are written once, in
+    one transaction, and the browser follows along live.</p>
+
+  <h2 id="run">Run it yourself</h2>
+  <p>Only Docker is needed. Everything builds inside containers.</p>
+<pre>git clone https://github.com/SilverMenace/LooksFineV1.git && cd LooksFineV1
+./looksfine setup        # build the images (a few minutes, once)
+./looksfine up           # the web game: http://localhost:8080
+./looksfine play 1       # or play in the terminal (--hunt, --app clinic)
+./looksfine gate         # the proof gate over every plant
+./looksfine bench report # rebuild the benchmark report from the saved answers</pre>
+
+  <h2>Honest limits</h2>
+  <ul class="findings">
+    <li><strong>Local only.</strong> The judge runs strangers' code. The sandbox is locked down and self-tested against
+      hostile submissions, but that isn't the same as being safe on the public internet.</li>
+    <li><strong>Small and one style.</strong> Two apps, eleven or twelve habits each, mostly planted by one model. Rounds on the same app
+      give each other away.</li>
+    <li><strong>Free tiers.</strong> The benchmark ran on free daily limits, so some reviewers are partial, and the
+      models may change or disappear.</li>
+  </ul>
+</main>
+<footer>
+  LooksFine. Every result here comes from saved raw answers and can be rebuilt with <code>./looksfine bench report</code>.
+  <a href="https://github.com/SilverMenace/LooksFineV1">Code</a> · <a href="https://github.com/SilverMenace/LooksFineV1/blob/main/docs/RESULTS.md">The full write-up</a>
+</footer>
+<script>
+  (function () {
+    var root = document.documentElement, button = document.getElementById("theme");
+    function dark() { return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+    function label() { button.textContent = dark() ? "Light" : "Dark"; }
+    try { var saved = localStorage.getItem("looksfine.site.theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+    label();
+    button.addEventListener("click", function () {
+      root.dataset.theme = dark() ? "light" : "dark";
+      try { localStorage.setItem("looksfine.site.theme", root.dataset.theme); } catch (e) {}
+      label();
+    });
+  })();
+</script>
+</body>
+</html>

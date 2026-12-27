@@ -1,0 +1,4 @@
+{
+  "about": "Cases used to adjust the prompt. The tuning cases are model-written variants, which stay in the private repository.",
+  "tune": []
+}

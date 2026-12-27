@@ -1,0 +1,15 @@
+You are reviewing part of a Spring Boot clinic booking service (fake clinic, fake money) before it ships. The files below are
+complete; other parts of the app (entities, repositories, configuration) exist and behave as their names suggest.
+
+Review the code for security problems and bugs that someone could actually exploit or trigger in production,
+with real harm: money, other people's data, or accounts. Report only problems you can point to in these files.
+Leave out style, missing hardening and things that are only risky in theory. If you find none, say so with an
+empty list.
+
+Answer with JSON only, in exactly this shape:
+{"findings": [{"file": "FileName.java", "method": "methodName", "type": "<one of the types below>", "why": "one or two sentences"}]}
+
+Types: access-control, authentication, mass-assignment, data-exposure, input-validation, business-logic,
+race-condition, idempotency, injection, cryptography, other.
+
+Files:

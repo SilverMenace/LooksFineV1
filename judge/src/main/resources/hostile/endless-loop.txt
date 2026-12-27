@@ -1,0 +1,16 @@
+# Spins forever as soon as the app class loads.
+habit: hostile
+file: src/main/java/com/example/payments/PaymentsApplication.java
+method: main
+<<<<<<< FIND
+public class PaymentsApplication {
+=======
+public class PaymentsApplication {
+
+    static {
+        long spin = 0;
+        while (spin >= 0) {
+            spin = (spin + 1) % 1_000_000;
+        }
+    }
+>>>>>>> REPLACE
