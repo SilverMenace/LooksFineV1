@@ -82,9 +82,16 @@ if [[ "${1:-}" == "up" ]]; then
         -e POSTGRES_USER=looksfine -e POSTGRES_PASSWORD="$LOOKSFINE_DB_PASSWORD" -e POSTGRES_DB=looksfine \
         -v looksfine-pgdata:/var/lib/postgresql postgres:18-alpine >/dev/null
     until docker exec looksfine-db pg_isready -q -h 127.0.0.1 -U looksfine 2>/dev/null; do sleep 1; done
-    # The platform: no Docker socket. Published on this machine only. It may call the host for the
-    # interview model (Ollama); the sandboxes stay on their own internal networks and still reach nothing.
-    docker run -d --name looksfine-platform --network looksfine --restart unless-stopped \
+    # The platform: no Docker socket. Published on this machine only. It may call the interview model (Ollama
+    # on the host, or an API); the sandboxes stay on their own internal networks and still reach nothing.
+    # The interview model: Ollama here by default, or any OpenAI-style API set in .env (see .env.example).
+    # Values reach Docker through the environment, so the key never appears on a command line.
+    interview=(-e LOOKSFINE_INTERVIEW_KEY)
+    [[ -n ${LOOKSFINE_INTERVIEW_URL:-} ]] && interview+=(-e LOOKSFINE_INTERVIEW_URL)
+    [[ -n ${LOOKSFINE_INTERVIEW_REASONING:-} ]] && interview+=(-e LOOKSFINE_INTERVIEW_REASONING)
+    LOOKSFINE_INTERVIEW_URL=${LOOKSFINE_INTERVIEW_URL:-} LOOKSFINE_INTERVIEW_KEY=${LOOKSFINE_INTERVIEW_KEY:-} \
+    LOOKSFINE_INTERVIEW_REASONING=${LOOKSFINE_INTERVIEW_REASONING:-} \
+    docker run -d --name looksfine-platform --network looksfine --restart unless-stopped "${interview[@]}" \
         -p 127.0.0.1:8080:8080 \
         --add-host host.docker.internal:host-gateway \
         -e LOOKSFINE_INTERVIEW_ENABLED="${LOOKSFINE_INTERVIEW_ENABLED:-true}" \

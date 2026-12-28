@@ -58,6 +58,9 @@ public class LocalModel {
             HttpRequest request = authorised(HttpRequest.newBuilder(URI.create(config.url() + "/models")))
                     .timeout(Duration.ofSeconds(3)).GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 404 || response.statusCode() == 405) {
+                return true;   // a server that doesn't list its models (Cloudflare); a bad model shows up when asking
+            }
             return response.statusCode() == 200 && response.body().contains("\"" + config.model() + "\"");
         } catch (IOException e) {
             return false;
@@ -103,7 +106,7 @@ public class LocalModel {
                     (System.nanoTime() - started) / 1_000_000, response.statusCode());
         } catch (IOException e) {
             log.warn("{} failed after {} ms: {}", config.model(), (System.nanoTime() - started) / 1_000_000, e.toString());
-            throw new Unavailable("The local model isn't answering (" + e.getClass().getSimpleName() + ")");
+            throw new Unavailable("The interview model isn't answering (" + e.getClass().getSimpleName() + ")");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new Unavailable("Interrupted");

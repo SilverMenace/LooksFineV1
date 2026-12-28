@@ -189,6 +189,12 @@
 ./looksfine play 1       # or play in the terminal (--hunt, --app clinic)
 ./looksfine gate         # the proof gate over every plant
 ./looksfine bench report # rebuild the benchmark report from the saved answers</pre>
+  <p>The interview needs a model. Either run one on your machine with <a href="https://ollama.com">Ollama</a>
+    (<code>ollama pull qwen3.5:9b</code>, about 6 GB, nothing leaves your computer), or use a free
+    <a href="https://console.groq.com">Groq</a> or Cloudflare Workers AI key: copy the interview block from
+    <code>.env.example</code> into <code>.env</code>, paste the key and run <code>./looksfine up</code> again. With a key
+    it answers in a second or two, and your code excerpts and answers go to that provider. Without either, the game
+    works the same, minus the interview.</p>
 
   <h2>Honest limits</h2>
   <ul class="findings">

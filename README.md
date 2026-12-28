@@ -104,9 +104,19 @@ scripts/agent-review.sh sonnet 1   # a Claude model reviews every case through c
 Every command works on the payments app unless you add `--app clinic`; the clinic's results go in
 `gate-results/clinic/` and `bench-results/clinic/`.
 
-The benchmark's AI reviewers need API keys in `.env` (see `.env.example`). The interview needs Ollama running
-with the model named in `platform/src/main/resources/application.yml`. Without them, the game works the same,
-minus the interview.
+The benchmark's AI reviewers need API keys in `.env` (see `.env.example`).
+
+**The interview** needs a model, in one of two ways:
+
+- **On your machine (the default).** Install [Ollama](https://ollama.com), run `ollama pull qwen3.5:9b` (about
+  6 GB) and keep Ollama running. Nothing leaves your computer. Each step takes 20 to 60 seconds.
+- **A free API key.** Groq or Cloudflare Workers AI, with gpt-oss-120b. Copy one of the two interview blocks from
+  `.env.example` into `.env`, paste your key, and run `./looksfine up` again. Each step takes a second or two, and
+  the questions are sharper. The code excerpts and your answers are sent to that provider, and the free limits
+  allow a handful of interviews a day.
+
+Any other OpenAI-style chat server works too: set `LOOKSFINE_INTERVIEW_URL`, `LOOKSFINE_INTERVIEW_MODEL` and
+`LOOKSFINE_INTERVIEW_KEY` in `.env`. Without a model, the game works the same, minus the interview.
 
 ## Honest limits
 
@@ -123,8 +133,8 @@ minus the interview.
   through the first three. A player with the repo open can read them. It's a game for friends, not an exam.
 - **Checks are slow.** Each check builds the app, runs its tests and attacks it, one job at a time. Expect a
   minute or more.
-- **Free models are slow and limited.** The interview runs on a 9B local model, so the feedback is useful but
-  not wise, and it takes a while. The benchmark depends on free tiers with daily caps, and those models can
+- **Free models are slow and limited.** By default the interview runs on a 9B local model, so the feedback is
+  useful but not wise, and it takes a while (a free Groq or Cloudflare key is faster and sharper). The benchmark depends on free tiers with daily caps, and those models can
   change or disappear.
 - **The benchmark is small.** Fewer planted cases than the plan asked for, some habits with only one plant, and
   reviewers see one area of the app rather than the whole project. The ranges in the report are wide for that

@@ -380,3 +380,10 @@ The local model sometimes invented a hole in a nearby excerpt (`SlotService.upco
 something wrong. Chosen: both prompts now say only the planted method has a known hole, and feedback on other code
 says it is believed safe; excerpt labels the model leaks into a question ("C2") are swapped for method names in
 code. Rejected: showing only the planted method, which leaves nothing to compare. Retested on both apps.
+
+## The interview can use a free API key instead of the local model
+Chosen: `.env` can point the interview at any OpenAI-style server; `.env.example` has ready blocks for Groq and
+Cloudflare Workers AI (gpt-oss-120b, reasoning `low`), the two that answered most reliably in the benchmark. Tested
+with the interview test on both: under a second (Groq) or two (Cloudflare) per step, against 20 to 60 on the 9B
+model, and the injection answers still gained nothing. Ollama stays the default, so nothing leaves the machine
+unless the player chooses it. Cloudflare doesn't list its models, so a missing list no longer hides the interview.
