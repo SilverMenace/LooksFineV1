@@ -56,8 +56,9 @@ Each app keeps its own current round, so add `--app clinic` to that round's `hin
 `results` as well. The code is then in `rounds/round-N/clinic`. Round numbers count on across both apps, so
 your first clinic round may be round 4.
 
-**What you write.** On the command line, your answer to "what could an attacker do" is kept in your results but
-not scored. In the browser, a short interview asks about it and it counts.
+**What you write.** Your answer to "what could an attacker do" is kept in your results but not scored. In the
+browser, an optional interview afterwards asks three questions about the hole and gives feedback; it doesn't
+change your points either.
 
 **What counts as a fix.** Your change must compile, the project's tests must still pass, every feature must still work for the people who should use it, and the attack must fail, including a slightly different version of it you won't see beforehand. Blocking everyone isn't a fix: "Your fix blocked the attack, but refunds stopped working" is a common first result.
 
