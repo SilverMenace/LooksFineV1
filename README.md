@@ -4,7 +4,7 @@ Find the security holes in code that passes its tests.
 
 Site: https://silvermenace.github.io/LooksFineV1/ · Results write-up: [docs/RESULTS.md](docs/RESULTS.md)
 
-![A real command-line round: play, a hint, the fix, then the judge builds it, runs the tests and attacks it](docs/demo.gif)
+![Every test passes. It still leaks. A pull request deletes an ownership check, passes every test and is approved with "Looks fine"; the attack then gets 200 OK.](docs/social.png)
 
 **This public copy has the sample habits only:** habits 1 to 3 on payments and 1 to 2 on the clinic, each with its
 first plant. The other habits, the model-written variants and every reviewer's raw answers stay in a private
@@ -32,7 +32,11 @@ with a local model asks three follow-up questions about the code. It never chang
 
 ## What it looks like
 
-A real round in the browser, recorded by playing it (round, fix, verdict and replay are all real):
+A real round on the command line (waits shortened):
+
+![A real command-line round: play, a hint, the fix, then the judge builds it, runs the tests and attacks it](docs/demo.gif)
+
+And in the browser, recorded by playing it (round, fix, verdict and replay are all real):
 
 | The round | Checking the fix | The result |
 |---|---|---|
