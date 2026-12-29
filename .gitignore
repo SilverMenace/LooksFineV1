@@ -1,6 +1,6 @@
 .env
 target/
-rounds/
+/rounds/
 *.class
 .idea/
 .vscode/
