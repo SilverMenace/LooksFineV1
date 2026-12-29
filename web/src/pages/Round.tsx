@@ -354,7 +354,7 @@ export function RoundPage({ id }: { id: number }) {
                 readOnly: !file.editable,
                 minimap: { enabled: false },
                 fontSize: 13.5,
-                fontFamily: "ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace",
+                fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
                 scrollBeyondLastLine: false,
                 glyphMargin: true,
                 renderLineHighlight: "line",

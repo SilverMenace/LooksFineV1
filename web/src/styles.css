@@ -1,69 +1,90 @@
-/* LooksFine: calm, focused on the code. One accent colour; pass and fail get quiet semantic colours. */
+/* LooksFine: the colours of a code review. Ink for actions, green for a passing test, red for a working attack. */
 
 :root {
-  --bg: #f4f1ea;
-  --surface: #fffdf9;
-  --surface-2: #f8f4ec;
-  --text: #1d1b18;
-  --muted: #6c675f;
-  --faint: #a29c91;
-  --border: #e2dccf;
-  --accent: #c2410c;
+  --bg: #f4f5f3;
+  --surface: #ffffff;
+  --surface-2: #f8f9f7;
+  --text: #15181c;
+  --muted: #565e67;
+  --faint: #8a929a;
+  --border: #e2e5e7;
+  --accent: #15181c;
   --accent-text: #ffffff;
-  --accent-soft: #fbe8dc;
-  --good: #2f7a4b;
-  --good-soft: #e3f1e7;
-  --bad: #b42318;
-  --bad-soft: #fbe5e2;
-  --focus: #c2410c;
-  --shadow: 0 1px 2px rgb(30 25 15 / 6%);
+  --accent-soft: #e9ebe8;
+  --good: #17784a;
+  --good-soft: #e3f2e9;
+  --bad: #c3301c;
+  --bad-soft: #fcebe8;
+  --mark: #c3301c;
+  --mark-soft: #fcebe8;
+  --focus: #1f6feb;
+  --shadow: 0 1px 2px rgb(15 20 25 / 6%);
 
-  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
-  --font-code: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-ui: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-ui);
+  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111113;
-    --surface: #17171a;
-    --surface-2: #1d1d21;
-    --text: #ebe8e2;
-    --muted: #a29e96;
-    --faint: #66635d;
-    --border: #2a2a2f;
-    --accent: #f0844a;
-    --accent-text: #1a0f08;
-    --accent-soft: #3a2216;
-    --good: #6ccf8f;
-    --good-soft: #17301f;
-    --bad: #ff8a7d;
-    --bad-soft: #3a1a17;
-    --focus: #f0844a;
+    --bg: #0d1015;
+    --surface: #151a21;
+    --surface-2: #1b212a;
+    --text: #e7e9ec;
+    --muted: #a1aab4;
+    --faint: #6d7782;
+    --border: #252c36;
+    --accent: #e7e9ec;
+    --accent-text: #0d1015;
+    --accent-soft: #252c36;
+    --good: #4fc286;
+    --good-soft: #12291c;
+    --bad: #ff6a55;
+    --bad-soft: #351511;
+    --mark: #ff6a55;
+    --mark-soft: #351511;
+    --focus: #58a6ff;
     --shadow: none;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #111113;
-  --surface: #17171a;
-  --surface-2: #1d1d21;
-  --text: #ebe8e2;
-  --muted: #a29e96;
-  --faint: #66635d;
-  --border: #2a2a2f;
-  --accent: #f0844a;
-  --accent-text: #1a0f08;
-  --accent-soft: #3a2216;
-  --good: #6ccf8f;
-  --good-soft: #17301f;
-  --bad: #ff8a7d;
-  --bad-soft: #3a1a17;
-  --focus: #f0844a;
+  --bg: #0d1015;
+  --surface: #151a21;
+  --surface-2: #1b212a;
+  --text: #e7e9ec;
+  --muted: #a1aab4;
+  --faint: #6d7782;
+  --border: #252c36;
+  --accent: #e7e9ec;
+  --accent-text: #0d1015;
+  --accent-soft: #252c36;
+  --good: #4fc286;
+  --good-soft: #12291c;
+  --bad: #ff6a55;
+  --bad-soft: #351511;
+  --mark: #ff6a55;
+  --mark-soft: #351511;
+  --focus: #58a6ff;
   --shadow: none;
   color-scheme: dark;
+}
+
+/* The fonts are bundled, so a round works offline (both under the SIL Open Font License, see /fonts). */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/SchibstedGrotesk.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
 }
 
 * {
@@ -90,8 +111,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 750;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   margin: 0 0 0.4em;
 }
@@ -232,15 +253,21 @@ kbd {
 
 .brand {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.2rem;
   color: var(--text);
   text-decoration: none;
   letter-spacing: -0.01em;
 }
 
-.brand span {
-  color: var(--accent);
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand svg {
+  flex: none;
 }
 
 .topbar .spacer {
@@ -276,8 +303,7 @@ kbd {
   display: inline-block;
   font-size: 0.75rem;
   font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 600;
   padding: 0.1em 0.55em;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -401,8 +427,7 @@ kbd {
 .files h4 {
   margin: 0.6rem 0.9rem 0.3rem;
   font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
   color: var(--faint);
 }
 
@@ -483,7 +508,7 @@ kbd {
   font-family: var(--font-display);
   font-size: 1.15rem;
   line-height: 1.4;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--mark);
   padding-left: 0.8rem;
   margin: 0.3rem 0 0.8rem;
 }
@@ -620,8 +645,7 @@ kbd {
   display: block;
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: var(--faint);
   margin-bottom: 0.6rem;
 }
@@ -788,11 +812,11 @@ kbd {
 
 /* Monaco decoration for the line the player marked as risky. */
 .marked-line {
-  background: var(--accent-soft);
+  background: var(--mark-soft);
 }
 
 .marked-glyph {
-  background: var(--accent);
+  background: var(--mark);
   border-radius: 50%;
   margin-left: 6px;
   width: 8px !important;
@@ -899,8 +923,7 @@ kbd {
 .turn-label {
   margin: 0 0 0.2rem;
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .question {

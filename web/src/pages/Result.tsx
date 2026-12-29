@@ -169,6 +169,7 @@ export function ResultPage({ id, player, onLogout }: { id: number; player: Playe
                       renderSideBySide: true,
                       minimap: { enabled: false },
                       fontSize: 13,
+                      fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
                       scrollBeyondLastLine: false,
                       hideUnchangedRegions: { enabled: true, contextLineCount: 4, minimumLineCount: 3 },
                       automaticLayout: true,

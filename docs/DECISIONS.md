@@ -387,3 +387,10 @@ Cloudflare Workers AI (gpt-oss-120b, reasoning `low`), the two that answered mos
 with the interview test on both: under a second (Groq) or two (Cloudflare) per step, against 20 to 60 on the 9B
 model, and the injection answers still gained nothing. Ollama stays the default, so nothing leaves the machine
 unless the player chooses it. Cloudflare doesn't list its models, so a missing list no longer hides the interview.
+
+## The site and the game share one look: a code review
+The first site and game used a cream page, a serif display face and a clay accent, which read as a generic
+generated page and said nothing about the subject. Chosen: the colours of a code review (ink for actions, green
+for a passing test, red for a working attack and the line you mark), Schibsted Grotesk for text and JetBrains Mono
+for code, with code ligatures off so `->` shows as typed. The game bundles both fonts (SIL Open Font License, in
+`web/public/fonts`) so a round still works offline; the static site loads them from Google Fonts.

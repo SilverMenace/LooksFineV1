@@ -38,11 +38,22 @@ export function PlayerNav({ name, current, onLogout }: { name: string; current?:
   );
 }
 
+/** The green tick: what a passing check looks like, and what the game teaches you not to trust. */
+export function Logo({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="1" y="1" width="24" height="24" rx="7" fill="var(--good)" />
+      <path d="M7.5 13.5l3.6 3.6 7.4-8" fill="none" stroke="var(--surface)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function TopBar({ children }: { children?: ReactNode }) {
   return (
     <header className="topbar">
       <a className="brand" href="#/">
-        Looks<span>Fine</span>
+        <Logo />
+        LooksFine
       </a>
       {children}
       <ThemeToggle />

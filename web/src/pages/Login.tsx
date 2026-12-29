@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { api, Player } from "../api";
-import { ThemeToggle } from "../components/TopBar";
+import { Logo, ThemeToggle } from "../components/TopBar";
 
 export function Login({ onLogin }: { onLogin: (player: Player) => void }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -26,7 +26,8 @@ export function Login({ onLogin }: { onLogin: (player: Player) => void }) {
     <main className="page" style={{ maxWidth: 440, paddingTop: "12vh" }}>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1.5rem" }}>
         <span className="brand" style={{ fontSize: "1.6rem" }}>
-          Looks<span style={{ color: "var(--accent)" }}>Fine</span>
+          <Logo size={30} />
+          LooksFine
         </span>
         <ThemeToggle />
       </div>
